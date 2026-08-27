@@ -1,0 +1,12 @@
+node_modules
+dist
+.turbo
+.env
+.env.local
+*.log
+
+# Dataset raw files & name mappings
+infra/dataset/*.csv
+packages/db/scripts/data/*.csv
+packages/db/scripts/data/*.json
+
