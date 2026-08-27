@@ -5,7 +5,7 @@ import { App } from './App';
 import React from 'react';
 
 describe('App', () => {
-  it('should render Monorepo Smoke Test header', () => {
+  it('should render Football Card Strategy game header or session restoration state', () => {
     const queryClient = new QueryClient();
     render(
       <QueryClientProvider client={queryClient}>
@@ -13,6 +13,8 @@ describe('App', () => {
       </QueryClientProvider>
     );
 
-    expect(screen.getByText('Monorepo Smoke Test')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Restoring Session/i) || screen.getByText(/Football Card Strategy/i)
+    ).toBeInTheDocument();
   });
 });

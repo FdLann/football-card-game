@@ -9,7 +9,7 @@ export const UserSchema = z.object({
 });
 export type User = z.infer<typeof UserSchema>;
 
-export const PlayerRarityEnum = z.enum(['COMMON', 'RARE', 'EPIC', 'LEGENDARY']);
+export const PlayerRarityEnum = z.enum(['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC']);
 export type PlayerRarity = z.infer<typeof PlayerRarityEnum>;
 
 export const PlayerCardMasterSchema = z.object({
@@ -42,6 +42,33 @@ export const UserCardSchema = z.object({
   updatedAt: z.date(),
 });
 export type UserCard = z.infer<typeof UserCardSchema>;
+
+export const PlayerCardDTOSchema = z.object({
+  instanceId: z.string().uuid(),
+  masterCardId: z.string(),
+  name: z.string(),
+  position: z.string(),
+  rarity: PlayerRarityEnum,
+  ovr: z.number().int().min(1).max(99),
+  pace: z.number().int().min(1).max(99),
+  shooting: z.number().int().min(1).max(99),
+  passing: z.number().int().min(1).max(99),
+  dribbling: z.number().int().min(1).max(99),
+  defense: z.number().int().min(1).max(99),
+  physical: z.number().int().min(1).max(99),
+  stamina: z.number().int().min(1).max(99),
+  playstyle: z.string(),
+  level: z.number().int().min(1),
+  xp: z.number().int().min(0),
+  faceUrl: z.string().nullable().optional(),
+  club: z.string(),
+  league: z.string(),
+  nation: z.string(),
+  unlockedAt: z.string(),
+  isDuplicate: z.boolean().default(false),
+  duplicateCount: z.number().int().min(1).default(1),
+});
+export type PlayerCardDTO = z.infer<typeof PlayerCardDTOSchema>;
 
 export const TacticalStyleEnum = z.enum(['POSSESSION', 'COUNTER', 'GEGENPRESSING', 'TIKI_TAKA', 'BUS']);
 export type TacticalStyle = z.infer<typeof TacticalStyleEnum>;

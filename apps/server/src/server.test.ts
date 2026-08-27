@@ -9,6 +9,7 @@ describe('Fastify /health endpoint', () => {
       HOST: '127.0.0.1',
       NODE_ENV: 'test',
       CORS_ORIGIN: 'http://localhost:5173',
+      SUPABASE_URL: 'https://gptnvzovzlcpuxdcybti.supabase.co',
     });
 
     const response = await server.inject({

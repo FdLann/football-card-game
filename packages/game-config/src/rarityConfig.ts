@@ -6,15 +6,13 @@ export interface RarityThreshold {
   maxOvr: number;
 }
 
-/**
- * Proposed Rarity Thresholds based on EA FC OVR ratings.
- * Pending User Approval in FASE 1.5.
- */
 export const PROPOSED_RARITY_THRESHOLDS: RarityThreshold[] = [
   { rarity: 'COMMON', minOvr: 1, maxOvr: 74 },
-  { rarity: 'RARE', minOvr: 75, maxOvr: 82 },
-  { rarity: 'EPIC', minOvr: 83, maxOvr: 88 },
-  { rarity: 'LEGENDARY', minOvr: 89, maxOvr: 99 },
+  { rarity: 'UNCOMMON', minOvr: 75, maxOvr: 78 },
+  { rarity: 'RARE', minOvr: 79, maxOvr: 83 },
+  { rarity: 'EPIC', minOvr: 84, maxOvr: 88 },
+  { rarity: 'LEGENDARY', minOvr: 89, maxOvr: 93 },
+  { rarity: 'MYTHIC', minOvr: 94, maxOvr: 99 },
 ];
 
 export function getRarityFromOvr(ovr: number, thresholds = PROPOSED_RARITY_THRESHOLDS): PlayerRarity {
@@ -24,4 +22,22 @@ export function getRarityFromOvr(ovr: number, thresholds = PROPOSED_RARITY_THRES
     }
   }
   return 'COMMON';
+}
+
+/**
+ * TODO: Custom OVR Formula Calculation based on Position Weights.
+ * Currently OVR is directly taken from player master data.
+ * Custom formula will be defined in future balance phases.
+ */
+export function calculateCustomOvrTodo(stats: {
+  pac: number;
+  sho: number;
+  pas: number;
+  dri: number;
+  def: number;
+  phy: number;
+  position: string;
+}): number {
+  // TODO: Custom position-based OVR formula calculation
+  return 80;
 }
