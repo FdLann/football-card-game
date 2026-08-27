@@ -70,7 +70,7 @@ export const PlayerCardDTOSchema = z.object({
 });
 export type PlayerCardDTO = z.infer<typeof PlayerCardDTOSchema>;
 
-export const TacticalStyleEnum = z.enum(['POSSESSION', 'COUNTER', 'GEGENPRESSING', 'TIKI_TAKA', 'BUS']);
+export const TacticalStyleEnum = z.enum(['POSSESSION', 'COUNTER_ATTACK', 'DEFENSIVE', 'BALANCED']);
 export type TacticalStyle = z.infer<typeof TacticalStyleEnum>;
 
 export const ManagerMasterSchema = z.object({

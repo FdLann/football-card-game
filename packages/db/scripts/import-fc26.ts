@@ -1,18 +1,22 @@
 import fs from 'fs';
 import path from 'path';
+import dotenv from 'dotenv';
 import { parse } from 'csv-parse/sync';
 import { PlayerCardMasterSchema, PlayerCardMaster, PlayerRarity } from '@game/shared-types';
 import { getRarityFromOvr, PROPOSED_RARITY_THRESHOLDS } from '@game/game-config';
 import { createDbClient, playerCardsMaster } from '../src/index.js';
-
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Load apps/server/.env environment variables automatically
+dotenv.config({ path: path.resolve(__dirname, '../../../apps/server/.env') });
+dotenv.config();
+
 // Parse command line arguments
 const args = process.argv.slice(2);
-const modeArg = args.find((a) => a.startsWith('--mode='))?.split('=')[1] || 'fictional';
+const modeArg = args.find((a) => a.startsWith('--mode='))?.split('=')[1] || 'real';
 const limitArg = parseInt(args.find((a) => a.startsWith('--limit='))?.split('=')[1] || '500', 10);
 const printHeadersOnly = args.includes('--print-headers-only');
 

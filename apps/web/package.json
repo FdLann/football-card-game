@@ -11,6 +11,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@game/game-config": "workspace:*",
+    "@game/match-engine": "workspace:*",
     "@game/shared-types": "workspace:*",
     "@supabase/supabase-js": "^2.48.1",
     "@tanstack/react-query": "^5.66.5",

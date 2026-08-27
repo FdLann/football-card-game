@@ -3,7 +3,7 @@ import { HealthResponseSchema, HealthResponse } from '@game/shared-types';
 import { createDbClient } from '@game/db';
 
 export async function healthRoutes(fastify: FastifyInstance, opts: { databaseUrl?: string }) {
-  fastify.get('/health', async (request, reply): Promise<HealthResponse> => {
+  const handler = async (request: any, reply: any): Promise<HealthResponse> => {
     let dbConnected = false;
     let dbMessage = 'No DATABASE_URL provided, skipping DB test';
 
@@ -32,5 +32,8 @@ export async function healthRoutes(fastify: FastifyInstance, opts: { databaseUrl
 
     const validated = HealthResponseSchema.parse(responseData);
     return reply.status(200).send(validated);
-  });
+  };
+
+  fastify.get('/health', handler);
+  fastify.get('/api/health', handler);
 }

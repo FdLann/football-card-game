@@ -6,6 +6,7 @@
     "dev": "turbo run dev",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "db:push": "pnpm --filter @game/db db:push",
     "db:import-fc26": "pnpm --filter @game/db import-fc26"
   },
   "devDependencies": {

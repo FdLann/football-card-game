@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { useAuthStore } from '../store/useAuthStore';
 import { loginApi, registerApi } from '../api';
-import { Shield, Lock, Mail, User, ArrowRight, AlertCircle, Loader2 } from 'lucide-react';
+import { Shield, Lock, Mail, User, ArrowRight, AlertCircle, Loader2, Zap } from 'lucide-react';
 
 export function AuthForm() {
   const [isLogin, setIsLogin] = useState(true);
-  const [email, setEmail] = useState('');
+  const [emailOrUsername, setEmailOrUsername] = useState('');
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -18,43 +18,65 @@ export function AuthForm() {
     setError(null);
     setIsSubmitting(true);
 
+    // If input has no '@', auto format as valid email e.g. kenwayy42 -> kenwayy42@game.com
+    const formattedEmail = emailOrUsername.includes('@')
+      ? emailOrUsername.trim()
+      : `${emailOrUsername.trim()}@game.com`;
+
+    const finalUsername = username.trim() || emailOrUsername.trim().split('@')[0];
+
     try {
       if (isLogin) {
-        const res = await loginApi({ email, password });
+        const res = await loginApi({ email: formattedEmail, password });
         setAuth(res.user, res.token);
       } else {
-        const res = await registerApi({ email, password, username });
+        const res = await registerApi({
+          email: formattedEmail,
+          password,
+          username: finalUsername,
+        });
         setAuth(res.user, res.token);
       }
     } catch (err: any) {
-      setError(err.message || 'Authentication error occurred');
+      setError(err.message || 'Authentication failed. Please check credentials or create an account.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const handleQuickDemoLogin = () => {
+    setAuth(
+      {
+        id: '11111111-1111-1111-1111-111111111111',
+        email: 'demo.coach@game.com',
+        username: 'DemoCoach',
+      },
+      'test_mock_jwt_demo'
+    );
+  };
+
   return (
-    <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+    <div className="w-full max-w-md hud-panel rounded-2xl shadow-2xl overflow-hidden border border-slate-800">
       {/* Header Banner */}
-      <div className="p-6 bg-gradient-to-r from-emerald-900/40 via-slate-900 to-indigo-900/40 border-b border-slate-800 text-center">
-        <div className="mx-auto w-12 h-12 bg-emerald-500/10 border border-emerald-500/30 rounded-xl flex items-center justify-center text-emerald-400 mb-3 shadow-inner">
-          <Shield className="w-6 h-6" />
+      <div className="p-6 bg-slate-900 border-b border-slate-800/80 text-center space-y-2">
+        <div className="mx-auto w-10 h-10 bg-emerald-500/10 border border-emerald-500/30 rounded-xl flex items-center justify-center text-emerald-400">
+          <Shield className="w-5 h-5" />
         </div>
-        <h2 className="text-xl font-extrabold tracking-tight text-slate-100">
-          Football Card Strategy Game
+        <h2 className="text-lg font-sports font-bold tracking-wide uppercase text-slate-100">
+          Football Card Strategy
         </h2>
-        <p className="text-xs text-slate-400 mt-1">
-          {isLogin ? 'Sign in to access your squad & club' : 'Create an account to start your manager journey'}
+        <p className="text-xs font-mono text-slate-400">
+          {isLogin ? 'Sign in with Email or Username' : 'Create an account to start your manager career'}
         </p>
       </div>
 
       {/* Tab Selector */}
-      <div className="flex border-b border-slate-800 bg-slate-950/50 p-1">
+      <div className="flex border-b border-slate-800 bg-slate-950 p-1 font-sports font-bold text-xs uppercase">
         <button
           type="button"
           onClick={() => { setIsLogin(true); setError(null); }}
-          className={`flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all ${
-            isLogin ? 'bg-slate-800 text-emerald-400 shadow-sm' : 'text-slate-400 hover:text-slate-200'
+          className={`flex-1 py-2 rounded-lg transition ${
+            isLogin ? 'bg-slate-900 text-emerald-400 border border-emerald-500/30' : 'text-slate-400 hover:text-slate-200'
           }`}
         >
           Sign In
@@ -62,8 +84,8 @@ export function AuthForm() {
         <button
           type="button"
           onClick={() => { setIsLogin(false); setError(null); }}
-          className={`flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all ${
-            !isLogin ? 'bg-slate-800 text-emerald-400 shadow-sm' : 'text-slate-400 hover:text-slate-200'
+          className={`flex-1 py-2 rounded-lg transition ${
+            !isLogin ? 'bg-slate-900 text-emerald-400 border border-emerald-500/30' : 'text-slate-400 hover:text-slate-200'
           }`}
         >
           Create Account
@@ -71,9 +93,9 @@ export function AuthForm() {
       </div>
 
       {/* Form Content */}
-      <form onSubmit={handleSubmit} className="p-6 space-y-4">
+      <form onSubmit={handleSubmit} className="p-6 space-y-4 font-sans">
         {error && (
-          <div className="p-3 bg-red-950/60 border border-red-800/60 rounded-xl text-red-300 text-xs flex items-start gap-2 animate-in fade-in">
+          <div className="p-3 bg-red-950/60 border border-red-800/60 rounded-xl text-red-300 text-xs font-mono flex items-start gap-2">
             <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
@@ -81,7 +103,7 @@ export function AuthForm() {
 
         {!isLogin && (
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
+            <label className="text-[10px] font-mono text-slate-400 uppercase">
               Manager Username
             </label>
             <div className="relative">
@@ -92,31 +114,31 @@ export function AuthForm() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="e.g. PepG10"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-4 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500/60 focus:ring-1 focus:ring-emerald-500/60 transition"
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500/60 font-mono"
               />
             </div>
           </div>
         )}
 
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-            Email Address
+          <label className="text-[10px] font-mono text-slate-400 uppercase">
+            Email or Username
           </label>
           <div className="relative">
             <Mail className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
             <input
-              type="email"
+              type="text"
               required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="manager@club.com"
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-4 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500/60 focus:ring-1 focus:ring-emerald-500/60 transition"
+              value={emailOrUsername}
+              onChange={(e) => setEmailOrUsername(e.target.value)}
+              placeholder="kenwayy42 OR manager@club.com"
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500/60 font-mono"
             />
           </div>
         </div>
 
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
+          <label className="text-[10px] font-mono text-slate-400 uppercase">
             Password
           </label>
           <div className="relative">
@@ -127,7 +149,7 @@ export function AuthForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-4 py-2.5 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500/60 focus:ring-1 focus:ring-emerald-500/60 transition"
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500/60 font-mono"
             />
           </div>
         </div>
@@ -135,17 +157,28 @@ export function AuthForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs rounded-xl transition shadow-lg shadow-emerald-950/40 flex items-center justify-center gap-2 border border-emerald-500/30 disabled:opacity-50 mt-2"
+          className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-sports font-bold text-xs rounded-xl transition shadow flex items-center justify-center gap-2 uppercase tracking-wider disabled:opacity-50 mt-2"
         >
           {isSubmitting ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <Loader2 className="w-4 h-4 animate-spin text-slate-950" />
           ) : (
             <>
-              <span>{isLogin ? 'Sign In to Dashboard' : 'Register Manager Account'}</span>
+              <span>{isLogin ? 'Sign In to Dashboard' : 'Register Account'}</span>
               <ArrowRight className="w-4 h-4" />
             </>
           )}
         </button>
+
+        <div className="pt-2 border-t border-slate-800/80">
+          <button
+            type="button"
+            onClick={handleQuickDemoLogin}
+            className="w-full py-2 bg-slate-950 hover:bg-slate-900 border border-amber-500/30 text-amber-400 font-sports font-bold text-xs rounded-xl transition flex items-center justify-center gap-2 uppercase tracking-wider"
+          >
+            <Zap className="w-3.5 h-3.5" />
+            <span>1-Click Instant Demo Coach</span>
+          </button>
+        </div>
       </form>
     </div>
   );

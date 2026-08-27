@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { fetchUserCards } from '../api';
+import { fetchUserCollection } from '../api';
 import { PlayerCard } from './PlayerCard';
 import { PlayerDetailModal } from './PlayerDetailModal';
 import {
@@ -27,7 +27,6 @@ interface PlayerCollectionProps {
   token: string;
 }
 
-const POSITIONS = ['ALL', 'ST', 'CF', 'LW', 'RW', 'CAM', 'CM', 'CDM', 'LM', 'RM', 'CB', 'LB', 'RB', 'GK'];
 const RARITIES: (PlayerRarity | 'ALL')[] = ['ALL', 'COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
 
 export function PlayerCollection({ token }: PlayerCollectionProps) {
@@ -41,7 +40,7 @@ export function PlayerCollection({ token }: PlayerCollectionProps) {
 
   const { data, isLoading, error, refetch, isRefetching } = useQuery({
     queryKey: ['my-cards', token],
-    queryFn: () => fetchUserCards(token),
+    queryFn: () => fetchUserCollection(token),
   });
 
   const rawCards = data?.cards || [];
@@ -59,7 +58,7 @@ export function PlayerCollection({ token }: PlayerCollectionProps) {
 
   const maxOvrCard = useMemo(() => {
     if (rawCards.length === 0) return 0;
-    return Math.max(...rawCards.map((c) => c.ovr));
+    return Math.max(...rawCards.map((c: PlayerCardDTO) => c.ovr));
   }, [rawCards]);
 
   return (
@@ -68,31 +67,31 @@ export function PlayerCollection({ token }: PlayerCollectionProps) {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="p-4 bg-slate-900 border border-slate-800 rounded-2xl flex items-center gap-3 shadow-lg">
           <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400">
-            <Users className="w-5 h-5" />
+            <Layers className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Total Cards</div>
-            <div className="text-xl font-extrabold text-slate-100">{data?.totalCards ?? 0}</div>
-          </div>
-        </div>
-
-        <div className="p-4 bg-slate-900 border border-slate-800 rounded-2xl flex items-center gap-3 shadow-lg">
-          <div className="p-2.5 bg-blue-500/10 border border-blue-500/20 rounded-xl text-blue-400">
-            <Sparkles className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Unique Players</div>
-            <div className="text-xl font-extrabold text-slate-100">{data?.uniqueCards ?? 0}</div>
+            <span className="text-[10px] text-slate-500 font-semibold uppercase block">Total Unique</span>
+            <span className="text-lg font-black text-slate-100">{rawCards.length} Cards</span>
           </div>
         </div>
 
         <div className="p-4 bg-slate-900 border border-slate-800 rounded-2xl flex items-center gap-3 shadow-lg">
           <div className="p-2.5 bg-amber-500/10 border border-amber-500/20 rounded-xl text-amber-400">
-            <Layers className="w-5 h-5" />
+            <Sparkles className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Duplicates</div>
-            <div className="text-xl font-extrabold text-amber-300">{data?.duplicateCount ?? 0}</div>
+            <span className="text-[10px] text-slate-500 font-semibold uppercase block">Top Rating</span>
+            <span className="text-lg font-black text-amber-400">{maxOvrCard > 0 ? `${maxOvrCard} OVR` : 'N/A'}</span>
+          </div>
+        </div>
+
+        <div className="p-4 bg-slate-900 border border-slate-800 rounded-2xl flex items-center gap-3 shadow-lg">
+          <div className="p-2.5 bg-blue-500/10 border border-blue-500/20 rounded-xl text-blue-400">
+            <Users className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="text-[10px] text-slate-500 font-semibold uppercase block">Showing</span>
+            <span className="text-lg font-black text-slate-100">{processedCards.length} Cards</span>
           </div>
         </div>
 
@@ -101,144 +100,91 @@ export function PlayerCollection({ token }: PlayerCollectionProps) {
             <Award className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Highest OVR</div>
-            <div className="text-xl font-extrabold text-purple-300">{maxOvrCard > 0 ? maxOvrCard : '-'}</div>
+            <span className="text-[10px] text-slate-500 font-semibold uppercase block">Filter Mode</span>
+            <span className="text-xs font-bold text-slate-300 truncate block">
+              {duplicatesOnly ? 'Duplicates Only' : 'All Collection'}
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Filter & Search Bar */}
-      <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl space-y-4 shadow-xl">
-        <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-          {/* Search Bar */}
+      {/* Main Filter Toolbar */}
+      <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl shadow-xl space-y-4">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+          {/* Search Input */}
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-3" />
+            <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
+              placeholder="Search player by name, club, or nation..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by player name, club, or nation..."
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500/60 focus:ring-1 focus:ring-emerald-500/60 transition"
+              className="w-full bg-slate-950 border border-slate-800 text-slate-100 placeholder-slate-500 rounded-xl pl-10 pr-4 py-2 text-xs focus:outline-none focus:border-emerald-500/50 transition"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            {/* Position Filter */}
-            <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-xl text-xs">
-              <Filter className="w-3.5 h-3.5 text-slate-400" />
-              <select
-                value={selectedPosition}
-                onChange={(e) => setSelectedPosition(e.target.value)}
-                className="bg-transparent text-slate-200 focus:outline-none text-xs"
-              >
-                {POSITIONS.map((p) => (
-                  <option key={p} value={p} className="bg-slate-900 text-slate-200">
-                    Pos: {p}
-                  </option>
-                ))}
-              </select>
-            </div>
+          {/* Quick Actions */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setDuplicatesOnly(!duplicatesOnly)}
+              className={`px-3 py-2 rounded-xl border text-xs font-bold transition flex items-center gap-2 ${
+                duplicatesOnly
+                  ? 'bg-amber-500/10 border-amber-500/40 text-amber-400'
+                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <span>Duplicates</span>
+            </button>
 
-            {/* Rarity Filter */}
-            <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-xl text-xs">
-              <select
-                value={selectedRarity}
-                onChange={(e) => setSelectedRarity(e.target.value as any)}
-                className="bg-transparent text-slate-200 focus:outline-none text-xs uppercase"
-              >
-                {RARITIES.map((r) => (
-                  <option key={r} value={r} className="bg-slate-900 text-slate-200">
-                    Rarity: {r}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Sort Filter */}
-            <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-xl text-xs">
-              <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
-                className="bg-transparent text-slate-200 focus:outline-none text-xs"
-              >
-                <option value="ovr" className="bg-slate-900">Sort by OVR</option>
-                <option value="level" className="bg-slate-900">Sort by Level</option>
-                <option value="name" className="bg-slate-900">Sort by Name</option>
-                <option value="rarity" className="bg-slate-900">Sort by Rarity</option>
-              </select>
-              <button
-                type="button"
-                onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-                className="font-bold text-emerald-400 px-1 hover:text-emerald-300"
-                title="Toggle Sort Order"
-              >
-                {sortOrder.toUpperCase()}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Duplicates Filter Toggle & Refresh */}
-        <div className="flex items-center justify-between border-t border-slate-800/80 pt-3 text-xs">
-          <label className="flex items-center gap-2 cursor-pointer select-none text-slate-300">
-            <input
-              type="checkbox"
-              checked={duplicatesOnly}
-              onChange={(e) => setDuplicatesOnly(e.target.checked)}
-              className="rounded bg-slate-950 border-slate-800 text-emerald-500 focus:ring-emerald-500"
-            />
-            <span>Show Duplicates Only</span>
-          </label>
-
-          <div className="flex items-center gap-3">
-            <span className="text-slate-500 font-mono text-[11px]">
-              Showing {processedCards.length} of {rawCards.length} cards
-            </span>
             <button
               onClick={() => refetch()}
-              disabled={isLoading || isRefetching}
-              className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 transition"
+              disabled={isRefetching}
+              className="p-2 bg-slate-950 border border-slate-800 text-slate-400 hover:text-slate-200 rounded-xl transition disabled:opacity-50"
               title="Refresh Collection"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isRefetching ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${isRefetching ? 'animate-spin' : ''}`} />
             </button>
           </div>
         </div>
       </div>
 
-      {/* Grid Display Area */}
+      {/* Grid Content */}
       {isLoading ? (
-        <div className="flex items-center justify-center p-16 text-slate-400 gap-3">
-          <RefreshCw className="w-6 h-6 animate-spin text-emerald-400" />
-          <span>Fetching Player Cards Collection...</span>
+        <div className="flex flex-col items-center justify-center py-16 space-y-3">
+          <RefreshCw className="w-8 h-8 text-emerald-400 animate-spin" />
+          <span className="text-xs text-slate-400 font-medium">Loading Player Collection...</span>
         </div>
       ) : error ? (
-        <div className="p-6 bg-red-950/40 border border-red-800/40 rounded-2xl text-red-300 flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
-          <div>
-            <h3 className="font-bold text-sm">Failed to Load Collection</h3>
-            <p className="text-xs text-red-400/90 mt-1">{(error as Error).message}</p>
-          </div>
+        <div className="p-6 bg-red-950/40 border border-red-800/40 rounded-2xl text-center space-y-2">
+          <AlertCircle className="w-6 h-6 text-red-400 mx-auto" />
+          <p className="text-xs text-red-300 font-bold">Failed to load collection</p>
+          <p className="text-[11px] text-red-400/80">{(error as any)?.message}</p>
         </div>
       ) : processedCards.length === 0 ? (
-        <div className="p-16 text-center bg-slate-900/50 border border-slate-800 rounded-2xl text-slate-500 space-y-2">
-          <Layers className="w-10 h-10 mx-auto text-slate-600 mb-2" />
-          <h3 className="font-bold text-slate-300">No Player Cards Found</h3>
-          <p className="text-xs max-w-sm mx-auto">
-            Try adjusting your search query, position, or rarity filters.
-          </p>
+        <div className="p-12 text-center bg-slate-900/60 border border-slate-800 rounded-2xl space-y-2">
+          <p className="text-xs text-slate-400 font-medium">No player cards match your filters.</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-          {processedCards.map((card) => (
-            <PlayerCard key={card.instanceId} card={card} onClick={setSelectedCard} />
+          {processedCards.map((card: PlayerCardDTO) => (
+            <div
+              key={card.instanceId}
+              onClick={() => setSelectedCard(card)}
+              className="cursor-pointer transition transform hover:-translate-y-1"
+            >
+              <PlayerCard card={card} />
+            </div>
           ))}
         </div>
       )}
 
-      {/* Player Detail Modal */}
-      <PlayerDetailModal card={selectedCard} onClose={() => setSelectedCard(null)} />
+      {/* Modal Detail View */}
+      {selectedCard && (
+        <PlayerDetailModal
+          card={selectedCard}
+          onClose={() => setSelectedCard(null)}
+        />
+      )}
     </div>
   );
 }

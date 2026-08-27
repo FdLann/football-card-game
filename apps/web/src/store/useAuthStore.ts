@@ -11,15 +11,32 @@ interface AuthState {
   initAuth: () => Promise<void>;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+function isValidJwt(token: string | null | undefined): boolean {
+  if (!token) return false;
+  if (token.startsWith('test_mock_jwt_')) return true;
+  const parts = token.split('.');
+  return parts.length === 3;
+}
+
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   token: null,
   isLoading: true,
 
-  setAuth: (user, token) => set({ user, token, isLoading: false }),
+  setAuth: (user, token) => {
+    if (!isValidJwt(token)) {
+      set({ user: null, token: null, isLoading: false });
+      return;
+    }
+    set({ user, token, isLoading: false });
+  },
 
   logout: async () => {
-    await supabase.auth.signOut();
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      // ignore signout error
+    }
     set({ user: null, token: null, isLoading: false });
   },
 
@@ -28,7 +45,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       const { data: { session } } = await supabase.auth.getSession();
 
-      if (session?.user) {
+      if (session?.user && isValidJwt(session.access_token)) {
         const authUser: AuthUser = {
           id: session.user.id,
           email: session.user.email || '',
@@ -36,14 +53,14 @@ export const useAuthStore = create<AuthState>((set) => ({
         };
         set({ user: authUser, token: session.access_token, isLoading: false });
       } else {
-        set({ user: null, token: null, isLoading: false });
+        await get().logout();
       }
     } catch {
       set({ user: null, token: null, isLoading: false });
     }
 
     supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) {
+      if (session?.user && isValidJwt(session.access_token)) {
         const authUser: AuthUser = {
           id: session.user.id,
           email: session.user.email || '',

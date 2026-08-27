@@ -6,12 +6,14 @@ export const RegisterRequestSchema = z.object({
   username: z.string().min(3, 'Username must be at least 3 characters').max(30),
 });
 export type RegisterRequest = z.infer<typeof RegisterRequestSchema>;
+export type RegisterPayload = RegisterRequest;
 
 export const LoginRequestSchema = z.object({
   email: z.string().email('Invalid email address'),
   password: z.string().min(1, 'Password is required'),
 });
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
+export type LoginPayload = LoginRequest;
 
 export const AuthUserSchema = z.object({
   id: z.string().uuid(),

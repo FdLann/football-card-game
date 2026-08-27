@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { PlayerCardDTO, PlayerRarity } from '@game/shared-types';
-import { Shield, Sparkles, Layers, User } from 'lucide-react';
+import { Layers, User } from 'lucide-react';
 
 interface PlayerCardProps {
   card: PlayerCardDTO;
@@ -62,7 +62,20 @@ const RARITY_STYLES: Record<
 };
 
 export function PlayerCard({ card, onClick }: PlayerCardProps) {
+  const [imgErrorStage, setImgErrorStage] = useState<number>(0);
   const style = RARITY_STYLES[card.rarity] || RARITY_STYLES.COMMON;
+
+  // Image Fallback Strategy:
+  // Stage 0: card.faceUrl || /players/photos/{externalId}.png
+  // Stage 1: /players/photos/default.png
+  // Stage 2: Fallback User Icon
+  const getImageSrc = () => {
+    if (imgErrorStage === 1) return '/players/photos/default.png';
+    if (card.faceUrl) return card.faceUrl;
+    const extId = (card as any).externalId;
+    if (extId) return `/players/photos/${extId}.png`;
+    return `/players/photos/default.png`;
+  };
 
   return (
     <div
@@ -95,11 +108,12 @@ export function PlayerCard({ card, onClick }: PlayerCardProps) {
 
       {/* Center Image / Face Placeholder */}
       <div className="my-2 relative flex items-center justify-center h-28 z-10">
-        {card.faceUrl ? (
+        {imgErrorStage < 2 ? (
           <img
-            src={card.faceUrl}
+            src={getImageSrc()}
             alt={card.name}
             className="h-full object-contain drop-shadow-md group-hover:scale-105 transition duration-300"
+            onError={() => setImgErrorStage((prev) => prev + 1)}
           />
         ) : (
           <div className="w-20 h-20 bg-slate-950/60 border border-slate-800 rounded-full flex items-center justify-center text-slate-500 shadow-inner group-hover:scale-105 transition">

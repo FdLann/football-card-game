@@ -1,3 +1,64 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer utilities {
+  .font-sports {
+    font-family: 'Chakra Petch', 'Barlow Condensed', sans-serif;
+  }
+  .font-mono-num {
+    font-family: 'Roboto Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom Pitch Grass Turf Pattern & Pitch Markings */
+.pitch-container {
+  background: radial-gradient(circle at 50% 50%, #133a27 0%, #0d281b 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.pitch-grass-stripes {
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.02) 0px,
+    rgba(255, 255, 255, 0.02) 60px,
+    transparent 60px,
+    transparent 120px
+  );
+}
+
+.pitch-line {
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* Broadcast HUD Card & Panel Styles */
+.hud-panel {
+  background: rgba(13, 17, 23, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.hud-panel-active {
+  background: rgba(18, 24, 34, 0.95);
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+/* TV Broadcast Scoreboard HUD */
+.tv-scoreboard {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.95) 0%, rgba(10, 15, 26, 0.98) 100%);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  border-bottom: 2px solid #10b981;
+}
+
+/* Subtle Ball Pulse Highlight Animation */
+@keyframes ball-pulse {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.7); }
+  70% { transform: scale(1.08); box-shadow: 0 0 0 10px rgba(234, 179, 8, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(234, 179, 8, 0); }
+}
+
+.ball-active {
+  animation: ball-pulse 1.8s infinite;
+}

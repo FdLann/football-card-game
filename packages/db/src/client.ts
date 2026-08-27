@@ -6,6 +6,9 @@ import * as managersSchema from './schema/managers.js';
 import * as squadsSchema from './schema/squads.js';
 import * as economySchema from './schema/economy.js';
 import * as matchesSchema from './schema/matches.js';
+import * as divisionSchema from './schema/division.js';
+import * as marketSchema from './schema/market.js';
+import * as sbcSchema from './schema/sbc.js';
 import * as dummySchema from './schema/dummy.js';
 
 export const schema = {
@@ -15,6 +18,9 @@ export const schema = {
   ...squadsSchema,
   ...economySchema,
   ...matchesSchema,
+  ...divisionSchema,
+  ...marketSchema,
+  ...sbcSchema,
   ...dummySchema,
 };
 

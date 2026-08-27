@@ -11,10 +11,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@game/shared-types": "workspace:*",
-    "@game/game-config": "workspace:*"
+    "@game/game-config": "workspace:*",
+    "@game/shared-types": "workspace:*"
   },
   "devDependencies": {
+    "fast-check": "^3.21.0",
     "typescript": "^5.7.3",
     "vitest": "^3.0.5"
   }
