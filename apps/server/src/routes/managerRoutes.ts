@@ -96,14 +96,40 @@ export async function managerRoutes(fastify: FastifyInstance, opts: { databaseUr
           }
 
           // Determine price based on manager league / legend status
-          const [master] = await tx
+          let [master] = await tx
             .select()
             .from(schema.managersMaster)
             .where(eq(schema.managersMaster.id, masterManagerId))
             .limit(1);
 
           if (!master) {
-            throw new Error('Manager not found in catalog');
+            const fallback = DEFAULT_MASTER_MANAGERS.find((m) => m.id === masterManagerId);
+            if (!fallback) {
+              throw new Error('Manager not found in catalog');
+            }
+            [master] = await tx
+              .insert(schema.managersMaster)
+              .values({
+                id: fallback.id,
+                name: fallback.name,
+                tacticalStyle: fallback.tacticalStyle as any,
+                league: fallback.league,
+                nation: fallback.nation,
+                avatarUrl: fallback.avatarUrl || null,
+              })
+              .onConflictDoNothing()
+              .returning();
+            if (!master) {
+              master = {
+                id: fallback.id,
+                name: fallback.name,
+                tacticalStyle: fallback.tacticalStyle as any,
+                league: fallback.league,
+                nation: fallback.nation,
+                avatarUrl: fallback.avatarUrl || null,
+                createdAt: new Date(),
+              } as any;
+            }
           }
 
           const isLegend = master.league === 'Icon Legends';

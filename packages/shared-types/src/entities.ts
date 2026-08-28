@@ -9,7 +9,18 @@ export const UserSchema = z.object({
 });
 export type User = z.infer<typeof UserSchema>;
 
-export const PlayerRarityEnum = z.enum(['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC']);
+export const PlayerRarityEnum = z.enum([
+  'COMMON',
+  'UNCOMMON',
+  'RARE',
+  'EPIC',
+  'LEGENDARY',
+  'MYTHIC',
+  'TOTW',
+  'TOTS',
+  'FUTTIES',
+  'ICON_HERO',
+]);
 export type PlayerRarity = z.infer<typeof PlayerRarityEnum>;
 
 export const PlayerCardMasterSchema = z.object({

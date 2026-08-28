@@ -58,6 +58,19 @@ export const TACTICAL_STYLE_MODIFIERS: Record<TacticalStyle, TacticalStyleModifi
 
 export const DEFAULT_MASTER_MANAGERS: ManagerMasterDTO[] = [
   {
+    "id": "starter_coach",
+    "name": "Standard Coach (Starter)",
+    "tacticalStyle": "BALANCED",
+    "league": "Starter League",
+    "nation": "Universal",
+    "avatarUrl": "/managers/photos/starter.png",
+    "bonuses": [
+      { "stat": "passing", "value": 1, "description": "+1 Team Passing (Basic Starter Coach)" },
+      { "stat": "pace", "value": 1, "description": "+1 Team Pace" }
+    ],
+    "penalties": []
+  },
+  {
     "id": "cfabregas",
     "name": "Cesc Fabregas",
     "tacticalStyle": "POSSESSION",

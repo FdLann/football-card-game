@@ -162,7 +162,7 @@ export function PlayerEvolutionScreen({ token, userWallet }: PlayerEvolutionScre
                     <button
                       key={opt.type}
                       onClick={() => trainMutation.mutate(opt.type)}
-                      disabled={trainMutation.isPending || userWallet.coins < 500}
+                      disabled={trainMutation.isPending || (userWallet?.coins || 0) < 500}
                       className="p-3 bg-slate-950 border border-slate-800 hover:border-amber-500/50 rounded-xl transition flex flex-col items-center justify-center space-y-1 group disabled:opacity-40"
                     >
                       <span className={`font-sports font-bold text-xs uppercase ${opt.color}`}>{opt.label}</span>

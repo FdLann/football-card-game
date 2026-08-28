@@ -170,14 +170,15 @@ export function SquadBuilder({ token }: SquadBuilderProps) {
       }
     });
 
-    const mgrInput = currentManager
-      ? {
-          name: currentManager.master.name,
-          tacticalStyle: currentManager.master.tacticalStyle,
-          league: currentManager.master.league,
-          nation: currentManager.master.nation,
-        }
-      : undefined;
+    const mgrInput =
+      currentManager && currentManager.master
+        ? {
+            name: currentManager.master.name,
+            tacticalStyle: currentManager.master.tacticalStyle,
+            league: currentManager.master.league,
+            nation: currentManager.master.nation,
+          }
+        : undefined;
 
     return calculateSquadChemistry({
       formationId,

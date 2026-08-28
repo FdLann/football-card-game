@@ -35,6 +35,10 @@ export const CARD_SELL_PRICE_CONFIG: Record<PlayerRarity, { coins: number }> = {
   EPIC: { coins: 1500 },
   LEGENDARY: { coins: 4000 },
   MYTHIC: { coins: 10000 },
+  TOTW: { coins: 5000 },
+  TOTS: { coins: 12000 },
+  FUTTIES: { coins: 15000 },
+  ICON_HERO: { coins: 14000 },
 };
 
 export function getPlayerCardSellPrice(rarity: PlayerRarity): number {

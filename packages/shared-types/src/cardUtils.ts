@@ -17,6 +17,10 @@ const RARITY_WEIGHTS: Record<PlayerRarity, number> = {
   EPIC: 4,
   LEGENDARY: 5,
   MYTHIC: 6,
+  TOTW: 7,
+  TOTS: 8,
+  FUTTIES: 10,
+  ICON_HERO: 9,
 };
 
 export function filterPlayerCards(

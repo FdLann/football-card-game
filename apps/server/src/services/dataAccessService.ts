@@ -156,7 +156,7 @@ export class DataAccessService {
     return this.db.select().from(schema.playerCardsMaster).limit(limit);
   }
 
-  async getStarterMasterPlayers(limit = 11) {
+  async getStarterMasterPlayers(limit = 15) {
     return this.db
       .select()
       .from(schema.playerCardsMaster)
@@ -306,24 +306,55 @@ export class DataAccessService {
 
   // 8. Managers Data Access
   async seedMasterManagers() {
-    for (const mgr of DEFAULT_MASTER_MANAGERS) {
-      await this.db
-        .insert(schema.managersMaster)
-        .values({
-          id: mgr.id,
-          name: mgr.name,
-          tacticalStyle: mgr.tacticalStyle as any,
-          league: mgr.league,
-          nation: mgr.nation,
-          avatarUrl: mgr.avatarUrl || null,
-        })
-        .onConflictDoNothing();
+    try {
+      const existing = await this.db.select({ count: sql<number>`count(*)` }).from(schema.managersMaster);
+      if (Number(existing[0]?.count || 0) >= DEFAULT_MASTER_MANAGERS.length) {
+        return;
+      }
+      const values = DEFAULT_MASTER_MANAGERS.map((mgr) => ({
+        id: mgr.id,
+        name: mgr.name,
+        tacticalStyle: mgr.tacticalStyle as any,
+        league: mgr.league,
+        nation: mgr.nation,
+        avatarUrl: mgr.avatarUrl || null,
+      }));
+      await this.db.insert(schema.managersMaster).values(values).onConflictDoNothing();
+    } catch (e) {
+      // Fallback batch retry
+      for (const mgr of DEFAULT_MASTER_MANAGERS) {
+        await this.db
+          .insert(schema.managersMaster)
+          .values({
+            id: mgr.id,
+            name: mgr.name,
+            tacticalStyle: mgr.tacticalStyle as any,
+            league: mgr.league,
+            nation: mgr.nation,
+            avatarUrl: mgr.avatarUrl || null,
+          })
+          .onConflictDoNothing();
+      }
     }
   }
 
   async getMasterManagers() {
     await this.seedMasterManagers();
-    return this.db.select().from(schema.managersMaster);
+    const rows = await this.db.select().from(schema.managersMaster);
+    return rows.map((r) => {
+      const fallback = DEFAULT_MASTER_MANAGERS.find((m) => m.id === r.id);
+      return {
+        id: r.id,
+        name: r.name,
+        tacticalStyle: r.tacticalStyle,
+        league: r.league,
+        nation: r.nation,
+        avatarUrl: r.avatarUrl,
+        bonuses: (fallback?.bonuses || []) as any,
+        penalties: (fallback?.penalties || []) as any,
+        createdAt: r.createdAt.toISOString(),
+      };
+    });
   }
 
   async getUserManagers(userId: string) {

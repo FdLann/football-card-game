@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { ManagerMasterDTO, TacticalStyle } from '@game/shared-types';
 import { UserCheck, Globe, TrendingUp, TrendingDown } from 'lucide-react';
 
+import { TACTICAL_STYLE_MODIFIERS } from '@game/game-config';
+
 interface ManagerCardProps {
   manager: ManagerMasterDTO;
   isSelected?: boolean;
@@ -19,6 +21,8 @@ const TACTICAL_STYLE_COLORS: Record<TacticalStyle, { bg: string; border: string;
 export function ManagerCard({ manager, isSelected, onSelect, onViewDetail }: ManagerCardProps) {
   const [imageError, setImageError] = useState(false);
   const styleTheme = TACTICAL_STYLE_COLORS[manager.tacticalStyle] || TACTICAL_STYLE_COLORS.BALANCED;
+  const bonuses = manager.bonuses || TACTICAL_STYLE_MODIFIERS[manager.tacticalStyle]?.bonuses || [];
+  const penalties = manager.penalties || TACTICAL_STYLE_MODIFIERS[manager.tacticalStyle]?.penalties || [];
 
   return (
     <div
@@ -75,7 +79,7 @@ export function ManagerCard({ manager, isSelected, onSelect, onViewDetail }: Man
 
       {/* Stat Modifiers: Bonuses & Penalties Summary */}
       <div className="space-y-1.5 border-t border-slate-800/80 pt-2.5 text-[11px] font-mono">
-        {manager.bonuses.slice(0, 2).map((b, i) => (
+        {bonuses.slice(0, 2).map((b, i) => (
           <div key={i} className="flex items-center justify-between text-emerald-400 bg-emerald-950/30 px-2.5 py-1 rounded-lg border border-emerald-500/10">
             <span className="flex items-center gap-1.5">
               <TrendingUp className="w-3 h-3 text-emerald-400" />
@@ -83,7 +87,7 @@ export function ManagerCard({ manager, isSelected, onSelect, onViewDetail }: Man
             </span>
           </div>
         ))}
-        {manager.penalties.slice(0, 1).map((p, i) => (
+        {penalties.slice(0, 1).map((p, i) => (
           <div key={i} className="flex items-center justify-between text-red-400 bg-red-950/30 px-2.5 py-1 rounded-lg border border-red-500/10">
             <span className="flex items-center gap-1.5">
               <TrendingDown className="w-3 h-3 text-red-400" />

@@ -59,6 +59,34 @@ const RARITY_STYLES: Record<
     badgeBg: 'bg-rose-500/20 text-rose-300',
     glow: 'hover:shadow-rose-600/50',
   },
+  TOTW: {
+    bg: 'bg-gradient-to-b from-amber-600 via-yellow-950 to-slate-950',
+    border: 'border-amber-400 shadow-amber-500/20 ring-1 ring-amber-400/40',
+    text: 'text-amber-300',
+    badgeBg: 'bg-gradient-to-r from-amber-500 to-yellow-600 text-slate-950 font-black',
+    glow: 'hover:shadow-amber-500/60 hover:ring-2 hover:ring-amber-300',
+  },
+  TOTS: {
+    bg: 'bg-gradient-to-b from-cyan-600 via-blue-950 to-slate-950',
+    border: 'border-cyan-400 shadow-cyan-500/30 ring-1 ring-cyan-400/50',
+    text: 'text-cyan-300',
+    badgeBg: 'bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-black',
+    glow: 'hover:shadow-cyan-400/70 hover:ring-2 hover:ring-cyan-300',
+  },
+  FUTTIES: {
+    bg: 'bg-gradient-to-b from-pink-600 via-fuchsia-950 to-slate-950',
+    border: 'border-pink-400 shadow-pink-500/30 ring-1 ring-pink-400/50',
+    text: 'text-pink-300',
+    badgeBg: 'bg-gradient-to-r from-pink-500 to-fuchsia-500 text-white font-black',
+    glow: 'hover:shadow-pink-500/70 hover:ring-2 hover:ring-pink-300',
+  },
+  ICON_HERO: {
+    bg: 'bg-gradient-to-b from-rose-800 via-red-950 to-slate-950',
+    border: 'border-amber-400 shadow-rose-500/30 ring-1 ring-amber-400/60',
+    text: 'text-amber-200',
+    badgeBg: 'bg-gradient-to-r from-amber-400 to-rose-600 text-slate-950 font-black',
+    glow: 'hover:shadow-rose-500/60 hover:ring-2 hover:ring-amber-400',
+  },
 };
 
 export function PlayerCard({ card, onClick }: PlayerCardProps) {
@@ -71,9 +99,13 @@ export function PlayerCard({ card, onClick }: PlayerCardProps) {
   // Stage 2: Fallback User Icon
   const getImageSrc = () => {
     if (imgErrorStage === 1) return '/players/photos/default.png';
-    if (card.faceUrl) return card.faceUrl;
-    const extId = (card as any).externalId;
-    if (extId) return `/players/photos/${extId}.png`;
+    if (card.faceUrl && (card.faceUrl.startsWith('/') || card.faceUrl.startsWith('http'))) {
+      return card.faceUrl;
+    }
+    const cleanId = (card as any).externalId || (card.masterCardId ? card.masterCardId.replace('p_', '') : '');
+    if (cleanId && !isNaN(Number(cleanId))) {
+      return `/players/photos/${cleanId}.png`;
+    }
     return `/players/photos/default.png`;
   };
 

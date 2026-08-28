@@ -26,7 +26,7 @@ export function TacticalPitch({ formation, assignments, onSlotClick, onRemoveSlo
       <div className="absolute top-3 left-1/2 -translate-x-1/2 w-48 h-20 border border-t-0 pitch-line rounded-b-lg pointer-events-none" />
 
       {/* Starting XI 11 Position Nodes */}
-      {formation.startingXI.map((slot) => {
+      {(formation?.startingXI || []).map((slot) => {
         const card = assignments.get(slot.code);
         const isOutOfPosition =
           card &&

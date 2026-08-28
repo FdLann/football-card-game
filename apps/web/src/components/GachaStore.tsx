@@ -102,7 +102,11 @@ export function GachaStore({ token, userWallet }: GachaStoreProps) {
             <div
               key={pack.type}
               className={`hud-panel rounded-3xl p-5 shadow-xl space-y-4 flex flex-col justify-between relative overflow-hidden group border transition ${
-                pack.type === 'ULTIMATE_PACK'
+                pack.type === 'PROMO_TOTS_PACK'
+                  ? 'border-cyan-400 shadow-cyan-950/50 hover:border-cyan-300 bg-gradient-to-b from-cyan-950/60 via-blue-950/40 to-slate-950'
+                  : pack.type === 'PROMO_TOTW_PACK'
+                  ? 'border-amber-400 shadow-amber-950/50 hover:border-amber-300 bg-gradient-to-b from-amber-950/60 via-yellow-950/30 to-slate-950'
+                  : pack.type === 'ULTIMATE_PACK'
                   ? 'border-purple-500/50 hover:border-purple-400 bg-gradient-to-b from-purple-950/40 via-slate-900 to-slate-950'
                   : pack.type === 'JUMBO_GOLD_PACK'
                   ? 'border-amber-500/40 hover:border-amber-400 bg-gradient-to-b from-amber-950/30 via-slate-900 to-slate-950'
@@ -114,7 +118,11 @@ export function GachaStore({ token, userWallet }: GachaStoreProps) {
                 <div className="flex items-center justify-between">
                   <span
                     className={`px-2.5 py-0.5 text-[10px] font-sports font-bold rounded-full uppercase tracking-wider border ${
-                      pack.type === 'ULTIMATE_PACK'
+                      pack.type === 'PROMO_TOTS_PACK'
+                        ? 'bg-gradient-to-r from-cyan-500 to-pink-500 text-slate-950 font-black border-cyan-400'
+                        : pack.type === 'PROMO_TOTW_PACK'
+                        ? 'bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-black border-amber-400'
+                        : pack.type === 'ULTIMATE_PACK'
                         ? 'bg-purple-500/20 text-purple-300 border-purple-500/40'
                         : pack.type === 'JUMBO_GOLD_PACK'
                         ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'

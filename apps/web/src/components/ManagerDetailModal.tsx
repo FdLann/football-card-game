@@ -71,7 +71,7 @@ export function ManagerDetailModal({ manager, onClose, onSelectForSquad, isSelec
           </span>
 
           <div className="space-y-2 text-xs font-mono">
-            {manager.bonuses.map((b, i) => (
+            {(manager.bonuses || TACTICAL_STYLE_MODIFIERS[manager.tacticalStyle]?.bonuses || []).map((b, i) => (
               <div key={i} className="flex items-center justify-between p-2.5 bg-emerald-950/40 border border-emerald-800/40 rounded-xl text-emerald-300">
                 <span className="flex items-center gap-2">
                   <TrendingUp className="w-4 h-4 text-emerald-400" />
@@ -81,7 +81,7 @@ export function ManagerDetailModal({ manager, onClose, onSelectForSquad, isSelec
               </div>
             ))}
 
-            {manager.penalties.map((p, i) => (
+            {(manager.penalties || TACTICAL_STYLE_MODIFIERS[manager.tacticalStyle]?.penalties || []).map((p, i) => (
               <div key={i} className="flex items-center justify-between p-2.5 bg-red-950/40 border border-red-800/40 rounded-xl text-red-300">
                 <span className="flex items-center gap-2">
                   <TrendingDown className="w-4 h-4 text-red-400" />

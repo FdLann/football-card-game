@@ -107,9 +107,9 @@ export function DivisionLadderScreen({ token }: DivisionLadderScreenProps) {
                   <span>Weekly Division Rewards</span>
                   <Award className="w-3.5 h-3.5 text-amber-400" />
                 </div>
-                <div className="text-amber-300 font-bold">+{tier?.rewardCoins.toLocaleString()} Coins</div>
-                <div className="text-cyan-300 font-bold">+{tier?.rewardGems} Gems</div>
-                <div className="text-purple-300 font-bold">{tier?.rewardPackName}</div>
+                <div className="text-amber-300 font-bold">+{(tier?.rewardCoins || 0).toLocaleString()} Coins</div>
+                <div className="text-cyan-300 font-bold">+{(tier?.rewardGems || 0)} Gems</div>
+                <div className="text-purple-300 font-bold">{tier?.rewardPackName || 'Division Rewards Pack'}</div>
 
                 <button
                   onClick={() => claimMutation.mutate()}

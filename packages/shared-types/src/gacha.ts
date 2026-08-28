@@ -9,6 +9,8 @@ export const PackTypeEnum = z.enum([
   'ULTIMATE_PACK',
   'BASIC_PACK',
   'PREMIUM_PACK',
+  'PROMO_TOTW_PACK',
+  'PROMO_TOTS_PACK',
 ]);
 export type PackType = z.infer<typeof PackTypeEnum>;
 

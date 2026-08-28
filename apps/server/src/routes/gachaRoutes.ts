@@ -252,21 +252,27 @@ export async function gachaRoutes(fastify: FastifyInstance, opts: { databaseUrl?
               newCardInstanceId = newCard.id;
             }
 
+            let statBoost = 0;
+            if (targetRarity === 'TOTW') statBoost = 3;
+            else if (targetRarity === 'TOTS') statBoost = 5;
+            else if (targetRarity === 'FUTTIES') statBoost = 7;
+            else if (targetRarity === 'ICON_HERO') statBoost = 6;
+
             const cardDto: PlayerCardDTO = {
               instanceId: newCardInstanceId,
               masterCardId: selectedMaster.id,
-              name: selectedMaster.name,
+              name: statBoost > 0 ? `${selectedMaster.name} (${targetRarity})` : selectedMaster.name,
               position: selectedMaster.position,
               rarity: targetRarity,
-              ovr: selectedMaster.rating,
-              pace: selectedMaster.pac,
-              shooting: selectedMaster.sho,
-              passing: selectedMaster.pas,
-              dribbling: selectedMaster.dri,
-              defense: selectedMaster.def,
-              physical: selectedMaster.phy,
-              stamina: 80,
-              playstyle: 'Balanced',
+              ovr: Math.min(99, selectedMaster.rating + statBoost),
+              pace: Math.min(99, selectedMaster.pac + statBoost),
+              shooting: Math.min(99, selectedMaster.sho + statBoost),
+              passing: Math.min(99, selectedMaster.pas + statBoost),
+              dribbling: Math.min(99, selectedMaster.dri + statBoost),
+              defense: Math.min(99, selectedMaster.def + statBoost),
+              physical: Math.min(99, selectedMaster.phy + statBoost),
+              stamina: 80 + statBoost,
+              playstyle: targetRarity === 'TOTW' ? 'Trivela Master' : targetRarity === 'TOTS' ? 'Finesse Legend' : 'Balanced',
               level: 1,
               xp: 0,
               faceUrl: selectedMaster.faceUrl,

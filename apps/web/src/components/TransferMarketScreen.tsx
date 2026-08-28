@@ -76,10 +76,12 @@ export function TransferMarketScreen({ token, userWallet }: TransferMarketScreen
 
   const filteredListings = useMemo(() => {
     return listings.filter((item: any) => {
+      const cName = item.card?.name || '';
+      const cClub = item.card?.club || '';
       const matchSearch =
         !searchTerm ||
-        item.card?.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.card?.club.toLowerCase().includes(searchTerm.toLowerCase());
+        cName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        cClub.toLowerCase().includes(searchTerm.toLowerCase());
       const matchPos = selectedPos === 'ALL' || item.card?.position === selectedPos;
       return matchSearch && matchPos;
     });
